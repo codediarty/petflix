@@ -24,7 +24,7 @@ WHITE = (255, 255, 255)
 
 
 def font(name, size):
-    p = {'serif': 'MaruBuri-Bold.ttf', 'serif-r': 'MaruBuri-Regular.ttf', 'sans': 'Pretendard-Medium.otf',
+    p = {'serif': 'Pretendard-ExtraBold.otf', 'serif-r': 'Pretendard-Medium.otf', 'sans': 'Pretendard-Medium.otf',
          'sans-b': 'Pretendard-Bold.otf', 'sans-x': 'Pretendard-ExtraBold.otf', 'sans-r': 'Pretendard-Regular.otf'}[name]
     return ImageFont.truetype(os.path.join(FONT, p), size)
 
@@ -93,14 +93,20 @@ def looks():
     hug2 = src('hug2')
     for wpx in (640, 1024):
         hug2.resize((wpx, wpx), Image.LANCZOS).save(os.path.join(IMG, f'hero2-{wpx}.webp'), 'WEBP', quality=82, method=6)
-    for name, im in (('hero', hug), ('hero2', hug2)):
+    # 같은 사람, 같은 강아지로 만든 홍보 세트: 원본 두 장(in-person3/4, in-pet3/4)과 완성 사진(hug3/4)
+    hug3, hug4 = src('hug3'), src('hug4')
+    for name, im in (('hero3', hug3), ('hero4', hug4)):
+        for wpx in (640, 1024):
+            crop_ratio(im, 1, 1).resize((wpx, wpx), Image.LANCZOS).save(os.path.join(IMG, f'{name}-{wpx}.webp'), 'WEBP', quality=82, method=6)
+    made['hug3'] = hug3
+    for name, im in (('hero', hug), ('hero2', hug2), ('hero3', hug3), ('hero4', hug4)):
         crop_ratio(im, 1, 1).resize((96, 96), Image.LANCZOS).save(os.path.join(IMG, f'{name}-96.webp'), 'WEBP', quality=80, method=6)
     made['hug2'] = hug2
     gift = crop_ratio(src('gift'), 4, 5)
     for wpx in (480, 960):
         gift.resize((wpx, int(wpx * 5 / 4)), Image.LANCZOS).save(os.path.join(IMG, 'looks', f'gift-{wpx}.webp'), 'WEBP', quality=80, method=6)
     made['gift'] = gift
-    for k in ('in-person', 'in-pet', 'in-person2', 'in-pet2'):
+    for k in ('in-person', 'in-pet', 'in-person2', 'in-pet2', 'in-person3', 'in-pet3', 'in-person4', 'in-pet4'):
         im = crop_ratio(src(k), 4, 5)
         im.resize((320, 400), Image.LANCZOS).save(os.path.join(IMG, 'demo', f'{k}-320.webp'), 'WEBP', quality=80, method=6)
         made[k] = im
@@ -209,7 +215,8 @@ def og(name, title, sub, img):
         sf = font('sans', 27)
         subl = wrap(sub, sf, 540, d)[:2]
         need = len(lines) * int(size * 1.29) + 14 + len(subl) * 40
-        if (len(lines) <= 3 and 196 + need <= 500) or size <= 44:
+        one = all(len(wrap(part, tf, 540, d)) == 1 for part in title.split('\n'))   # 줄바꿈한 덩어리마다 한 줄
+        if (one and len(lines) <= 3 and 196 + need <= 500) or size <= 44:
             break
         size -= 4
     y = 196
@@ -239,11 +246,11 @@ def shop(made):
         d = ImageDraw.Draw(c)
         d = ImageDraw.Draw(c)
         if pid == 'one':
-            a = print_frame(made['in-person'], 170, 9)
-            b = print_frame(made['in-pet'], 170, 9)
+            a = print_frame(made['in-person3'], 170, 9)      # 같은 사람, 같은 강아지 세트
+            b = print_frame(made['in-pet3'], 170, 9)
             shadowed(c, a, (70, 120), rot=-4, blur=12)
             shadowed(c, b, (80, 400), rot=3, blur=12)
-            pr = print_frame(made['hug'], 500, 16)
+            pr = print_frame(crop_ratio(made['hug3'], 4, 5), 500, 16)
             shadowed(c, pr, (400, 110), rot=1.5)
             d.text((96, 86), '내 사진', font=font('sans-b', 24), fill=(214, 220, 232))
             d.text((100, 365), '우리 아이 사진', font=font('sans-b', 24), fill=(214, 220, 232))

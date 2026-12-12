@@ -40,7 +40,7 @@ def p(t, extra=''):
 def product(pk):
     hours = '24시간' if pk['hours'] <= 24 else '48시간'
     head, lead = LEAD[pk['id']]
-    img = f'{SITE}/assets/img/shop/{pk["id"]}.jpg?v=1212'
+    img = f'{SITE}/assets/img/shop/{pk["id"]}.jpg?v=1213'
     items = ''.join(f'<li style="margin:0 0 8px;">{E(x)}</li>' for x in pk['items'])
     steps = [
         ('펫플릭스에서 사진 올리기', f'<a href="{SITE}/#make" style="color:{SLATE};font-weight:700;">펫플릭스</a>에서 내 사진과 우리 아이 사진을 올리고, 스타일과 원하는 연출을 골라요. 같이 찍은 사진은 필요 없어요.'),
@@ -99,11 +99,10 @@ GUIDE_HTML = '''<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:P;src:url(file://%(font)s/Pretendard-Regular.otf);font-weight:400}
 @font-face{font-family:P;src:url(file://%(font)s/Pretendard-SemiBold.otf);font-weight:600}
 @font-face{font-family:P;src:url(file://%(font)s/Pretendard-ExtraBold.otf);font-weight:800}
-@font-face{font-family:M;src:url(file://%(font)s/MaruBuri-Bold.ttf);font-weight:700}
 *{box-sizing:border-box}body{margin:0;width:1080px;background:#EEF0F3;font-family:P;color:#1E2430;word-break:keep-all}
 .w{padding:80px 84px 70px}
 .logo{display:flex;align-items:center;gap:16px;font-weight:800;font-size:34px;letter-spacing:4px}.logo small{font-size:22px;letter-spacing:0;color:#5D6677;font-weight:600}
-h1{font-family:M;font-size:64px;line-height:1.28;margin:64px 0 22px;letter-spacing:-1px}
+h1{font-weight:800;font-size:64px;line-height:1.28;margin:64px 0 22px;letter-spacing:-2px}
 .sub{font-size:26px;color:#5D6677;margin:0 0 44px}
 .c{display:flex;gap:28px;background:#fff;border-radius:26px;padding:32px 34px;margin-bottom:20px}
 .n{flex:none;width:68px;height:68px;border-radius:50%%;background:#F2B544;display:grid;place-items:center;font-weight:800;font-size:30px}

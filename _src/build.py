@@ -112,7 +112,6 @@ def head(m):
 <link rel="apple-touch-icon" href="{u('/assets/img/icons/apple-touch-icon.png')}">
 <link rel="manifest" href="{u('/site.webmanifest')}">
 <link rel="alternate" type="application/rss+xml" title="펫플릭스" href="{au('/rss.xml')}">
-<link rel="preload" href="{u('/assets/fonts/maruburi-bold.woff2')}" as="font" type="font/woff2" crossorigin>
 {pre}<link rel="stylesheet" href="{u('/assets/fonts/pretendard/pretendardvariable-dynamic-subset.css')}">
 <link rel="stylesheet" href="{asset('/assets/css/site.css')}">
 <script type="application/ld+json">{jd({'@context': 'https://schema.org', '@graph': graph})}</script>
@@ -302,12 +301,12 @@ def demo(result='hug', caption='꼭 끌어안은 투샷'):
 
 
 SHOW = [
-    {'out': 'hero2', 'p': 'in-person2', 'a': 'in-pet2', 'cap': '말티즈와 꼭 끌어안은 투샷', 'label': '말티즈 예시 보기',
-     'alt': '따로 찍은 셀카와 말티즈 사진으로 만든, 니트를 입은 보호자가 하얀 말티즈를 꼭 끌어안고 웃는 스튜디오 사진 예시',
+    {'out': 'hero3', 'p': 'in-person3', 'a': 'in-pet3', 'cap': '말티즈와 꼭 끌어안은 투샷', 'label': '말티즈 예시 보기',
+     'alt': '거실 셀카와 말티즈 사진 두 장으로 만든, 니트를 입은 보호자가 하얀 말티즈를 꼭 끌어안고 웃는 스튜디오 사진 예시',
      'altp': '거실에서 찍은 셀카 예시', 'alta': '집에서 찍은 말티즈 사진 예시'},
-    {'out': 'hero', 'p': 'in-person', 'a': 'in-pet', 'cap': '골든 리트리버와 꼭 끌어안은 투샷', 'label': '골든 리트리버 예시 보기',
-     'alt': '따로 찍은 셀카와 강아지 사진으로 만든, 보호자가 골든 리트리버를 꼭 끌어안은 스튜디오 사진 예시',
-     'altp': '집에서 찍은 셀카 예시', 'alta': '거실에서 찍은 골든 리트리버 사진 예시'},
+    {'out': 'hero4', 'p': 'in-person4', 'a': 'in-pet4', 'cap': '골든 리트리버와 꼭 끌어안은 투샷', 'label': '골든 리트리버 예시 보기',
+     'alt': '창가 셀카와 강아지 사진 두 장으로 만든, 흰 티셔츠를 입은 보호자가 골든 리트리버 강아지를 꼭 끌어안은 스튜디오 사진 예시',
+     'altp': '창가에서 찍은 셀카 예시', 'alta': '거실에서 찍은 골든 리트리버 사진 예시'},
 ]
 SHOW_SIZES = '(max-width:900px) 84vw, 440px'
 
@@ -370,13 +369,13 @@ def home():
 </tbody></table></div>"""
     ld = [{'@type': 'Service', '@id': au('/#service'), 'name': '반려동물 사진 합성', 'alternateName': ['강아지 사진 합성', '반려견 사진 합성', '강아지 사진 합성 사이트', 'AI 펫 사진관', '반려동물 사진관', '강아지 사진관', 'AI 반려동물 사진', '강아지 사진 만들기', '반려동물 사진 만들기', '강아지 사진 제작', '반려동물 사진 제작'],
            'serviceType': '강아지 사진 합성, 반려동물 사진 합성, AI 반려동물 사진 제작', 'provider': {'@id': au('/#org')}, 'areaServed': {'@type': 'Country', 'name': '대한민국'},
-           'description': '따로 찍은 보호자 사진과 반려동물 사진을 받아, 함께 찍은 것처럼 자연스러운 합성사진으로 만들어 이메일로 보내는 서비스', 'image': [au('/assets/img/hero2-1024.webp'), au('/assets/img/hero-1024.webp')], 'offers': offers()},
+           'description': '따로 찍은 보호자 사진과 반려동물 사진을 받아, 함께 찍은 것처럼 자연스러운 합성사진으로 만들어 이메일로 보내는 서비스', 'image': [au('/assets/img/hero3-1024.webp'), au('/assets/img/hero4-1024.webp')], 'offers': offers()},
           faq_ld(HOME_FAQ)]
     m = {'path': '/', 'title': '펫플릭스 PETFLIX | 강아지 사진 합성, 반려동물 사진 합성',
          'desc': '내 사진과 강아지 사진 두 장이면, 강아지 사진관에 가지 않아도 함께 찍은 것 같은 인생샷이 돼요. 강아지 사진 합성, 반려동물 사진 합성부터 가족사진, 프로필 사진까지 사람이 다듬어 24시간 안에 보내 드려요. 첫 장 19,000원.',
          'kw': '펫플릭스, PETFLIX, 강아지 사진 합성, 반려동물 사진 합성, 강아지 사진 합성 사이트, 강아지 가족사진, 반려동물 가족사진, AI 강아지 사진, AI 펫 사진관, 강아지 사진 만들기, 강아지 사진관, 반려동물 사진관, 강아지 프로필 사진, 고양이 사진 합성',
          'og': 'home', 'ogtitle': '펫플릭스 | 우리 아이와 찍은 인생샷, 사진 두 장이면 돼요', 'ld': ld, 'hreflang': True,
-         'preload': [(u('/assets/img/hero2-640.webp'), f'{u("/assets/img/hero2-640.webp")} 640w, {u("/assets/img/hero2-1024.webp")} 1024w', SHOW_SIZES)]}
+         'preload': [(u('/assets/img/hero3-640.webp'), f'{u("/assets/img/hero3-640.webp")} 640w, {u("/assets/img/hero3-1024.webp")} 1024w', SHOW_SIZES)]}
     body = f"""<section class="hero" aria-labelledby="h1"><div class="wrap hero-grid split">
 <div class="hero-head">
 <h1 id="h1">우리 아이와 찍은 인생샷,<br>사진 두 장이면 돼요</h1>
@@ -477,7 +476,7 @@ def landing(p):
     hero_cls = 'hero quiet' if quiet else 'hero'
     if slug == 'dog-photo':
         fig_block = show()
-        pre = [(u('/assets/img/hero2-640.webp'), f'{u("/assets/img/hero2-640.webp")} 640w, {u("/assets/img/hero2-1024.webp")} 1024w', SHOW_SIZES)]
+        pre = [(u('/assets/img/hero3-640.webp'), f'{u("/assets/img/hero3-640.webp")} 640w, {u("/assets/img/hero3-1024.webp")} 1024w', SHOW_SIZES)]
         m['preload'] = pre
     else:
         fig_block = f'<div class="hero-visual">{fig}</div>'
@@ -856,5 +855,5 @@ if __name__ == '__main__':
         landing(p)
     styles_page(); price_page(); guide_page(); faq_page(); en_page(); order_page(); legal(); not_found()
     extras()
-    subset_serif()
+    # 제목 글꼴을 프리텐다드(고딕)로 바꿔 마루부리 부분 글꼴은 더 만들지 않는다 (subset_serif)
     print('pages', len(PAGES_OUT), '->', OUT)
