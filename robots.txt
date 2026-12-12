@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /petflix/order/
+Disallow: /petflix/_src/
+
+Sitemap: https://codediarty.github.io/petflix/sitemap.xml
