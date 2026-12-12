@@ -1,7 +1,7 @@
 <script>
 /* 펫플릭스(PETFLIX): 펫플릭스 상품을 결제하면 결제 완료 화면에서 펫플릭스 접수 화면(/order/)으로 돌려보낸다. 다른 상품 결제에는 아무 일도 하지 않는다. 2026.12.12 추가 */
 (function () {
-  var MAP = {"261": "pf-one", "262": "pf-three", "263": "pf-six", "264": "pf-video"}, KEY = 'petflix_pay', SITE = 'https://codediarty.github.io/petflix';
+  var MAP = {"261": "pf-one", "262": "pf-three", "263": "pf-six", "264": "pf-video"}, KEY = 'petflix_pay', SITE = 'https://petflix.skkc.co.kr';
   function q(k) { try { return new URLSearchParams(location.search).get(k) || ''; } catch (e) { return ''; } }
   function read() { try { return JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
   function start() {

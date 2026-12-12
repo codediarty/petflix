@@ -1,6 +1,6 @@
 User-agent: *
 Allow: /
-Disallow: /petflix/order/
-Disallow: /petflix/_src/
+Disallow: /order/
+Disallow: /_src/
 
-Sitemap: https://codediarty.github.io/petflix/sitemap.xml
+Sitemap: https://petflix.skkc.co.kr/sitemap.xml

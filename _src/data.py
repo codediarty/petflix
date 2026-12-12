@@ -3,9 +3,9 @@
 접수 서버(Apps Script Petflix.gs)의 PF_PACKS, PF_STYLES 와 이름, 가격이 같아야 한다."""
 
 # 사이트 주소. 도메인을 연결하면 SITE 를 도메인으로, BASE 를 '' 로 바꾸고 CNAME 을 만든 뒤 다시 빌드한다.
-SITE = 'https://codediarty.github.io/petflix'
-BASE = '/petflix'
-DOMAIN = ''          # 예: 'petflix.kr' (있으면 CNAME 파일을 만든다)
+SITE = 'https://petflix.skkc.co.kr'
+BASE = ''
+DOMAIN = 'petflix.skkc.co.kr'   # CNAME 파일을 만든다 (DNS: skkc.co.kr 아임웹 네임서버에 CNAME petflix -> codediarty.github.io)
 
 BRAND = 'PETFLIX'
 BRAND_KO = '펫플릭스'

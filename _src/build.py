@@ -5,7 +5,7 @@ import os, sys, json, re, shutil, hashlib, html
 from datetime import date
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from data import *  # noqa
-from pages import LANDINGS, LANDING, HOME_FAQ, FAQ_GROUPS, GUIDE, EN
+from pages import LANDINGS, LANDING, HOME_FAQ, HOME_LINKS, FAQ_GROUPS, GUIDE, EN
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'dist'))
@@ -88,7 +88,7 @@ def head(m):
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{E(m['title'])}</title>
 <meta name="description" content="{E(m['desc'])}">
-<link rel="canonical" href="{canon}">
+{('<meta name="keywords" content="' + E(m['kw']) + '">' + chr(10)) if m.get('kw') else ''}<link rel="canonical" href="{canon}">
 <meta name="robots" content="{robots}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PETFLIX 펫플릭스">
@@ -301,6 +301,45 @@ def demo(result='hug', caption='꼭 끌어안은 투샷'):
             f'<p class="demo-note">예시 이미지예요. 실제 결과물은 보내 주신 사진으로 만들어요.</p></div>')
 
 
+SHOW = [
+    {'out': 'hero2', 'p': 'in-person2', 'a': 'in-pet2', 'cap': '말티즈와 꼭 끌어안은 투샷', 'label': '말티즈 예시 보기',
+     'alt': '따로 찍은 셀카와 말티즈 사진으로 만든, 니트를 입은 보호자가 하얀 말티즈를 꼭 끌어안고 웃는 스튜디오 사진 예시',
+     'altp': '거실에서 찍은 셀카 예시', 'alta': '집에서 찍은 말티즈 사진 예시'},
+    {'out': 'hero', 'p': 'in-person', 'a': 'in-pet', 'cap': '골든 리트리버와 꼭 끌어안은 투샷', 'label': '골든 리트리버 예시 보기',
+     'alt': '따로 찍은 셀카와 강아지 사진으로 만든, 보호자가 골든 리트리버를 꼭 끌어안은 스튜디오 사진 예시',
+     'altp': '집에서 찍은 셀카 예시', 'alta': '거실에서 찍은 골든 리트리버 사진 예시'},
+]
+SHOW_SIZES = '(max-width:900px) 84vw, 440px'
+
+
+def show():
+    """첫 화면 홍보: 따로 찍은 사진 두 장(작은 사진) -> 크게 인화한 완성 사진. 예시가 천천히 바뀌고 단추로 고를 수 있다."""
+    def im(src, w, h, alt, i, srcset='', sizes=''):
+        ss = f' srcset="{srcset}" sizes="{sizes}"' if srcset else ''
+        load = 'fetchpriority="high"' if i == 0 else 'loading="lazy"'
+        on = ' class="on"' if i == 0 else ' aria-hidden="true"'
+        return f'<img{on} src="{src}"{ss} width="{w}" height="{h}" alt="{E(alt)}" {load} decoding="async">'
+    outs, caps, ps, as_, dots = [], [], [], [], []
+    for i, x in enumerate(SHOW):
+        a640, a1024 = u('/assets/img/' + x['out'] + '-640.webp'), u('/assets/img/' + x['out'] + '-1024.webp')
+        outs.append(im(a640, 640, 640, x['alt'], i, f'{a640} 640w, {a1024} 1024w', SHOW_SIZES))
+        caps.append(('<span class="on">' if i == 0 else '<span aria-hidden="true">') + E(x['cap']) + '</span>')
+        ps.append(im(u('/assets/img/demo/' + x['p'] + '-320.webp'), 320, 400, x['altp'], i))
+        as_.append(im(u('/assets/img/demo/' + x['a'] + '-320.webp'), 320, 400, x['alta'], i))
+        dots.append(f'<button type="button" data-i="{i}" aria-pressed="{"true" if i == 0 else "false"}" aria-label="{E(x["label"])}">'
+                    f'<img src="{u("/assets/img/" + x["out"] + "-96.webp")}" width="96" height="96" alt="" loading="lazy"></button>')
+    return f'''<div class="show" data-show>
+<div class="show-stage">
+<figure class="show-print"><div class="show-frame" data-group>{''.join(outs)}</div><figcaption data-group>{''.join(caps)}</figcaption></figure>
+<div class="show-in"><p class="show-label">따로 찍은 사진 두 장</p>
+<figure class="snap in"><div class="sw" data-group>{''.join(ps)}</div><figcaption>내 사진</figcaption></figure><span class="plus" aria-hidden="true">+</span>
+<figure class="snap in"><div class="sw" data-group>{''.join(as_)}</div><figcaption>우리 아이 사진</figcaption></figure></div>
+{I_ARROW}
+</div>
+<div class="show-foot"><div class="show-dots" role="group" aria-label="완성 사진 예시 고르기">{''.join(dots)}</div><p class="show-note">예시 이미지예요. 실제 사진은 보내 주신 사진으로 만들어요.</p></div>
+</div>'''
+
+
 def filters_bar():
     return '<div class="filters" role="toolbar" aria-label="스타일 분류">' + ''.join(
         f'<button type="button" data-filter="{k}"' + (' aria-pressed="true"' if k == 'all' else ' aria-pressed="false"') + f'>{E(n)}</button>' for k, n in FILTERS) + '</div>'
@@ -318,33 +357,37 @@ def how_cards():
 def home():
     feat = ['hug', 'white', 'beach', 'cat', 'couple', 'wedding', 'classic', 'id']
     looks = ''.join(look_card(k) for k in feat)
+    kwlinks = ''.join(f'<li><a href="{u("/" + slug + "/")}">{E(k)}</a></li>' for k, slug in HOME_LINKS)
     uses = ''.join(
         f'<li><a href="{u("/" + p["slug"] + "/")}"><img src="{u("/assets/img/looks/" + (p["hero"] if p["hero"] in STYLE else "hug") + "-200.webp")}" width="200" height="250" alt="" loading="lazy"><span><b>{E(p["crumb"])}</b><span>{E(p["sub"])}</span></span></a></li>'
         for p in LANDINGS)
-    compare = """<div class="table-scroll"><table class="compare"><thead><tr><th scope="col"><span class="sr">구분</span></th><th scope="col">반려동물 동반 촬영</th><th scope="col">AI 사진 앱</th><th scope="col" class="me">펫플릭스</th></tr></thead><tbody>
-<tr><th scope="row">준비</th><td>동반 스튜디오 예약, 이동, 의상</td><td>없음</td><td class="me">사진 두 장이면 끝</td></tr>
+    compare = """<div class="table-scroll"><table class="compare"><thead><tr><th scope="col"><span class="sr">구분</span></th><th scope="col">반려동물 사진관 촬영</th><th scope="col">AI 사진 앱</th><th scope="col" class="me">펫플릭스</th></tr></thead><tbody>
+<tr><th scope="row">준비</th><td>강아지 사진관 예약, 이동, 의상</td><td>없음</td><td class="me">사진 두 장이면 끝</td></tr>
 <tr><th scope="row">우리 아이 부담</th><td>낯선 공간, 긴 촬영</td><td>없음</td><td class="me">없음, 집에서 찍은 사진으로</td></tr>
 <tr><th scope="row">결과 고르기</th><td>작가가 보정해 전달</td><td>직접 여러 장 만들고 고르기</td><td class="me">사람이 다듬은 완성본만</td></tr>
 <tr><th scope="row">닮음 확인</th><td>실제 촬영</td><td>직접 확인</td><td class="me">사람이 원본과 나란히 비교</td></tr>
 <tr><th scope="row">받는 때</th><td>촬영 후 보정본을 기다려요</td><td>바로</td><td class="me">24시간 안에 이메일로</td></tr>
 </tbody></table></div>"""
-    ld = [{'@type': 'Service', '@id': au('/#service'), 'name': '반려동물 사진 합성', 'alternateName': ['강아지 사진 합성', '사람 강아지 사진 합성', 'AI 펫 사진관', '반려동물 사진관'],
+    ld = [{'@type': 'Service', '@id': au('/#service'), 'name': '반려동물 사진 합성', 'alternateName': ['강아지 사진 합성', '반려견 사진 합성', '강아지 사진 합성 사이트', 'AI 펫 사진관', '반려동물 사진관', '강아지 사진관', 'AI 반려동물 사진', '강아지 사진 만들기', '반려동물 사진 만들기', '강아지 사진 제작', '반려동물 사진 제작'],
            'serviceType': '강아지 사진 합성, 반려동물 사진 합성, AI 반려동물 사진 제작', 'provider': {'@id': au('/#org')}, 'areaServed': {'@type': 'Country', 'name': '대한민국'},
-           'description': '따로 찍은 보호자 사진과 반려동물 사진을 받아, 함께 찍은 것처럼 자연스러운 합성사진으로 만들어 이메일로 보내는 서비스', 'image': au('/assets/img/hero-1024.webp'), 'offers': offers()},
+           'description': '따로 찍은 보호자 사진과 반려동물 사진을 받아, 함께 찍은 것처럼 자연스러운 합성사진으로 만들어 이메일로 보내는 서비스', 'image': [au('/assets/img/hero2-1024.webp'), au('/assets/img/hero-1024.webp')], 'offers': offers()},
           faq_ld(HOME_FAQ)]
-    m = {'path': '/', 'title': '펫플릭스 PETFLIX | 강아지 사진 합성, 우리 아이와 함께 찍은 것처럼',
-         'desc': '내 사진 한 장, 강아지 사진 한 장이면 함께 찍은 것 같은 인생샷이 돼요. 강아지 사진 합성, 고양이 사진 합성, 커플·웨딩·프로필 사진까지 사람이 끝까지 다듬어 24시간 안에 이메일로. 첫 장 19,000원.',
+    m = {'path': '/', 'title': '펫플릭스 PETFLIX | 강아지 사진 합성, 반려동물 사진 합성',
+         'desc': '내 사진과 강아지 사진 두 장이면, 강아지 사진관에 가지 않아도 함께 찍은 것 같은 인생샷이 돼요. 강아지 사진 합성, 반려동물 사진 합성부터 가족사진, 프로필 사진까지 사람이 다듬어 24시간 안에 보내 드려요. 첫 장 19,000원.',
+         'kw': '펫플릭스, PETFLIX, 강아지 사진 합성, 반려동물 사진 합성, 강아지 사진 합성 사이트, 강아지 가족사진, 반려동물 가족사진, AI 강아지 사진, AI 펫 사진관, 강아지 사진 만들기, 강아지 사진관, 반려동물 사진관, 강아지 프로필 사진, 고양이 사진 합성',
          'og': 'home', 'ogtitle': '펫플릭스 | 우리 아이와 찍은 인생샷, 사진 두 장이면 돼요', 'ld': ld, 'hreflang': True,
-         'preload': [(u('/assets/img/hero-640.webp'), f'{u("/assets/img/hero-640.webp")} 640w, {u("/assets/img/hero-1024.webp")} 1024w', '(max-width:900px) 70vw, 380px')]}
-    body = f"""<section class="hero" aria-labelledby="h1"><div class="wrap hero-grid">
-<div>
+         'preload': [(u('/assets/img/hero2-640.webp'), f'{u("/assets/img/hero2-640.webp")} 640w, {u("/assets/img/hero2-1024.webp")} 1024w', SHOW_SIZES)]}
+    body = f"""<section class="hero" aria-labelledby="h1"><div class="wrap hero-grid split">
+<div class="hero-head">
 <h1 id="h1">우리 아이와 찍은 인생샷,<br>사진 두 장이면 돼요</h1>
 <p class="sub">같이 찍은 사진이 없어도, 함께 찍은 것처럼</p>
-<p class="lead">내 사진 한 장, 우리 아이 사진 한 장을 따로 올리면 같은 조명 아래 나란히 찍은 사진으로 합성해 드려요. 강아지 사진 합성도, 고양이 사진 합성도 사람이 마지막까지 다듬어 완성해요.</p>
+</div>
+{show()}
+<div class="hero-body">
+<p class="lead">내 사진 한 장, 우리 아이 사진 한 장을 따로 올리면 같은 조명 아래 함께 찍은 사진으로 합성해 드려요. 강아지 사진 합성도, 고양이 사진 합성도 사람이 마지막까지 다듬어 완성해요.</p>
 <div class="cta-row"><a class="btn btn-gold btn-lg" href="#make">사진 올리고 시작하기</a><a class="btn btn-ghost btn-lg" href="#looks">스타일 구경하기</a></div>
 {facts()}
 </div>
-{demo()}
 </div></section>
 
 <section class="sec" id="looks" aria-labelledby="looksT"><div class="wrap">
@@ -354,12 +397,12 @@ def home():
 </div></section>
 
 <section class="sec mist" aria-labelledby="howT"><div class="wrap">
-<div class="sec-head"><h2 id="howT">설명은 짧게, 보여 드릴게요</h2><p>앨범 속 사진 두 장이 액자에 넣을 사진이 되기까지.</p></div>
+<div class="sec-head"><h2 id="howT">강아지 사진 만들기, 이렇게 간단해요</h2><p>반려동물 사진 만들기는 앨범 속 사진 두 장이면 충분해요. 액자에 넣을 사진이 되기까지 세 단계예요.</p></div>
 {how_cards()}
 </div></section>
 {maker('hug')}
 <section class="sec" aria-labelledby="priceT"><div class="wrap">
-<div class="sec-head"><h2 id="priceT">첫 장 19,000원, 한 장 더할 때마다 10,000원</h2><p>스타일, 사람 수, 반려동물 수와 관계없이 장 수로만 정해요. 구독 없이 한 번만 결제하고, 모든 패키지에 무료 수정 2회가 들어 있어요.</p></div>
+<div class="sec-head"><h2 id="priceT">첫 장 19,000원, 한 장 더할 때마다 10,000원</h2><p>강아지 사진 제작도, 반려동물 사진 제작도 스타일, 사람 수, 반려동물 수와 관계없이 장 수로만 정해요. 구독 없이 한 번만 결제하고, 모든 패키지에 무료 수정 2회가 들어 있어요.</p></div>
 {price_cards()}
 </div></section>
 
@@ -369,13 +412,14 @@ def home():
 </div></section>
 
 <section class="sec mist" aria-labelledby="cmpT"><div class="wrap">
-<div class="sec-head"><h2 id="cmpT">동반 촬영도, 앱도 아닌 세 번째 방법</h2><p>동반 촬영은 실제 순간을 담고, 앱은 빠르고 싸요. 펫플릭스는 그 사이에서 준비 없이 완성본을 받는 방법이에요.</p></div>
+<div class="sec-head"><h2 id="cmpT">강아지 사진관도, 앱도 아닌 세 번째 방법</h2><p>반려동물 사진관 촬영은 실제 순간을 담고, AI 앱은 빠르고 싸요. 펫플릭스는 그 사이에서 준비 없이 사람이 다듬은 완성본을 받는 방법이에요.</p></div>
 {compare}
 </div></section>
 
 <section class="sec" aria-labelledby="usesT"><div class="wrap">
 <div class="sec-head"><h2 id="usesT">이런 사진도 만들어요</h2></div>
 <ul class="uses">{uses}</ul>
+<div class="kw-links"><h3>이렇게도 찾아요</h3><ul>{kwlinks}</ul></div>
 </div></section>
 
 <section class="sec mist" aria-labelledby="faqT"><div class="wrap two">
@@ -419,7 +463,7 @@ def landing(p):
     service = {'@type': 'Service', 'name': p['h1'], 'alternateName': p['kw'][:6], 'serviceType': p['crumb'], 'provider': {'@id': au('/#org')},
                'areaServed': {'@type': 'Country', 'name': '대한민국'}, 'description': p['desc'],
                'image': au(f'/assets/img/looks/{hero_img}-960.webp') if hero_img != 'beach' else au('/assets/img/beach-wide-1536.webp'), 'offers': offers()}
-    m = {'path': f'/{slug}/', 'title': p['title'], 'desc': p['desc'], 'og': slug, 'ogtitle': f'{p["h1"]} | 펫플릭스',
+    m = {'path': f'/{slug}/', 'title': p['title'], 'desc': p['desc'], 'og': slug, 'ogtitle': f'{p["h1"]} | 펫플릭스', 'kw': ', '.join([p['h1']] + p['kw'][:11]),
          'ld': [service, faq_ld(p['faq']), crumb_ld([('펫플릭스', '/'), (p['crumb'], f'/{slug}/')])], 'preload': pre}
     mk_title = '천천히, 편하실 때 맡겨 주세요' if quiet else f'{p["crumb"]}, 지금 맡기기'
     mk_lead = '사진을 올리고 원하는 모습을 적어 주세요. 결제를 마치면 사진이 자동으로 접수되고, 정성껏 만들어 이메일로 보내 드려요.' if quiet else '사진 올리기부터 결제까지 2분이면 끝나요. 결제를 마치면 사진이 자동으로 접수돼요.'
@@ -432,19 +476,23 @@ def landing(p):
           'cat-photo': '예) 고양이 두 마리(치즈, 고등어)를 집사 둘이 하나씩 안은 모습으로. 창가 자연광 느낌이 좋아요.'}.get(slug)
     hero_cls = 'hero quiet' if quiet else 'hero'
     if slug == 'dog-photo':
-        fig_block = demo('hug', '꼭 끌어안은 투샷')
+        fig_block = show()
+        pre = [(u('/assets/img/hero2-640.webp'), f'{u("/assets/img/hero2-640.webp")} 640w, {u("/assets/img/hero2-1024.webp")} 1024w', SHOW_SIZES)]
+        m['preload'] = pre
     else:
         fig_block = f'<div class="hero-visual">{fig}</div>'
-    body = f'''<section class="{hero_cls}" aria-labelledby="h1"><div class="wrap hero-grid">
-<div>
+    body = f'''<section class="{hero_cls}" aria-labelledby="h1"><div class="wrap hero-grid split">
+<div class="hero-head">
 <nav class="crumb" aria-label="현재 위치"><a href="{u('/')}">펫플릭스</a><span>/</span>{E(p['crumb'])}</nav>
 <h1 id="h1">{E(p['h1'])}</h1>
 <p class="sub">{E(p['sub'])}</p>
+</div>
+{fig_block}
+<div class="hero-body">
 <p class="lead">{E(p['lead'])}</p>
 <div class="cta-row"><a class="btn btn-gold btn-lg" href="#make">{'사진 올리고 맡기기' if quiet else '사진 올리고 시작하기'}</a><a class="btn btn-ghost btn-lg" href="#how">어떻게 만드나요?</a></div>
 {facts(quiet)}
 </div>
-{fig_block}
 </div></section>
 
 <section class="sec" aria-labelledby="whoT"><div class="wrap">
@@ -510,8 +558,8 @@ def price_page():
         ('환불은 어떻게 되나요?', '제작을 시작하기 전에는 전액 환불해 드려요. 자세한 기준은 환불 정책을 확인해 주세요.'),
     ]
     rows = ''.join(f'<tr><th scope="row">{E(p["title"])}</th><td>{won(p["price"])}</td><td>{p["cuts"] if p["id"] != "video" else "영상 1편 + 사진 1장"}</td><td>{"1개" if p["cuts"] == 1 else str(p["cuts"]) + "개까지"}</td><td>{"24시간" if p["hours"] <= 24 else "48시간"} 안에</td></tr>' for p in PACKS)
-    m = {'path': '/price/', 'title': '펫플릭스 가격 | 반려동물 합성사진 첫 장 19,000원',
-         'desc': '펫플릭스 반려동물 합성사진은 첫 장 19,000원, 한 장 더할 때마다 10,000원이에요. 3장 39,000원, 6장 69,000원, 추억 영상 39,000원. 구독 없이 한 번 결제, 무료 수정 2회 포함.',
+    m = {'path': '/price/', 'title': '펫플릭스 가격 | 강아지 사진 제작 첫 장 19,000원',
+         'desc': '펫플릭스 강아지 사진 제작, 반려동물 사진 제작 가격은 첫 장 19,000원, 한 장 더할 때마다 10,000원이에요. 3장 39,000원, 6장 69,000원, 추억 영상 39,000원. 구독 없이 한 번 결제, 무료 수정 2회 포함.',
          'og': 'price', 'ld': [{'@type': 'Service', 'name': '반려동물 사진 제작', 'provider': {'@id': au('/#org')}, 'offers': offers()}, faq_ld(faq), crumb_ld([('펫플릭스', '/'), ('가격', '/price/')])]}
     body = f'''<section class="sec page-head"><div class="wrap">
 <h1>첫 장 19,000원, 한 장 더할 때마다 10,000원</h1>
@@ -544,8 +592,8 @@ def guide_page():
         ('강아지가 계속 움직여서 사진이 다 흔들려요.', '연속 촬영으로 여러 장을 찍고 가장 또렷한 한 장을 골라 주세요. 살짝 흔들린 사진은 다듬어서 쓸 수 있어요.'),
         ('예전에 찍은 사진도 되나요?', '네. 다만 지금 모습으로 받고 싶다면 최근 사진을 함께 올려 주세요.'),
     ]
-    m = {'path': '/guide/', 'title': '강아지 사진 촬영 팁 | 합성이 잘 되는 반려동물 사진 고르는 법 | 펫플릭스',
-         'desc': '강아지 사진 촬영이 어렵다면 이것만 기억하세요. 펫플릭스 결과물이 잘 나오는 사진 조건, 강아지랑 사진 찍는 요령, 피해야 할 사진과 요청사항 쓰는 법까지 정리했어요.',
+    m = {'path': '/guide/', 'title': '강아지 사진 만들기 전에 | 합성이 잘 되는 사진 고르는 법 | 펫플릭스',
+         'desc': '강아지 사진 만들기, 반려동물 사진 만들기 전에 이것만 기억하세요. 결과물이 잘 나오는 사진 조건, 강아지랑 사진 찍는 요령, 피해야 할 사진과 요청사항 쓰는 법까지 정리했어요.',
          'og': 'guide', 'ld': [{'@type': 'Article', 'headline': '강아지 사진, 이렇게 고르면 잘 나와요', 'datePublished': LAUNCH, 'dateModified': TODAY, 'author': {'@id': au('/#org')}, 'publisher': {'@id': au('/#org')}, 'image': au('/assets/img/og/guide.jpg'), 'mainEntityOfPage': au('/guide/')},
                                faq_ld(faq), crumb_ld([('펫플릭스', '/'), ('사진 고르는 법', '/guide/')])]}
     body = f'''<section class="sec page-head"><div class="wrap">

@@ -434,3 +434,60 @@ p{margin:0}
 .duo img{width:100%;border:6px solid #fff;box-shadow:var(--print);transform:rotate(2deg)}
 .duo.keep img{aspect-ratio:5/4;object-fit:cover}
 @media (max-width:900px){.duo-cards{grid-template-columns:1fr}.duo{grid-template-columns:1fr}.duo img{max-width:320px}}
+
+/* 첫 화면 홍보: 제목 -> 사진 -> 설명 (휴대폰에서도 사진이 먼저) */
+.hero-grid.split{grid-template-columns:1.1fr .9fr;grid-template-areas:"head vis" "body vis";column-gap:44px;row-gap:0;align-items:start}
+.split h1{font-size:clamp(32px,4.1vw,50px)}
+.split>.hero-head{grid-area:head;align-self:end}
+.split>.hero-body{grid-area:body}
+.split>.show,.split>.hero-visual{grid-area:vis;align-self:center}
+@media (max-width:900px){
+  .hero-grid.split{grid-template-columns:1fr;grid-template-areas:"head" "vis" "body";row-gap:34px}
+}
+
+/* 홍보 사진: 따로 찍은 사진 두 장이 크게 인화한 완성 사진에 붙어 있다 */
+.show{position:relative;justify-self:end;width:min(100%,540px);margin-top:26px}
+.show-stage{position:relative;padding:96px 0 0 104px}
+.show-print{position:relative;margin:0;background:#fff;padding:14px 14px 0;box-shadow:var(--print);transform:rotate(1.4deg)}
+.show-print::before{content:"";position:absolute;top:-13px;right:16%;z-index:1;width:96px;height:28px;background:rgba(242,181,68,.8);transform:rotate(-4deg);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.show-frame{position:relative;aspect-ratio:1/1;overflow:hidden;background:#EDE6DA}
+.show-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s ease}
+.show-frame img.on{opacity:1;animation:develop 1.6s ease-out both}
+.show-print figcaption{position:relative;height:58px}
+.show-print figcaption span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:700;font-size:19px;color:var(--ink);opacity:0;transition:opacity .6s ease}
+.show-print figcaption span.on{opacity:1}
+.show-in{position:absolute;top:0;left:0;z-index:2;display:flex;align-items:flex-start}
+.show-label{position:absolute;top:-28px;left:2px;margin:0;white-space:nowrap;font-size:13px;font-weight:700;color:#C6CEDC}
+.show-in .snap{width:102px}
+.show-in .snap:first-of-type{transform:rotate(-6deg)}
+.show-in .snap:last-of-type{transform:rotate(4deg) translateY(12px)}
+.show-in .snap figcaption{font-size:12.5px;letter-spacing:-.01em;white-space:nowrap;padding:7px 1px 9px}
+.show-in .plus{align-self:center;margin:0 4px}
+.sw{position:relative;aspect-ratio:4/5;overflow:hidden;background:#ddd}
+.sw img{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:cover;opacity:0;transition:opacity .9s ease}
+.sw img.on{opacity:1}
+.show .arrow{position:absolute;top:44px;left:226px;width:58px;height:36px;color:var(--gold);transform:rotate(32deg)}
+.show-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:22px;padding-left:104px}
+.show-dots{display:flex;gap:10px}
+.show-dots button{width:48px;height:48px;padding:0;border-radius:50%;overflow:hidden;cursor:pointer;background:#fff;border:2px solid rgba(255,255,255,.45);transition:border-color .2s,transform .2s}
+.show-dots button[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,181,68,.32)}
+.show-dots button:hover{transform:translateY(-2px)}
+.show-dots img{width:100%;height:100%;object-fit:cover}
+.show-note{font-size:12.5px;color:#AEB7C8;text-align:right;max-width:19em}
+.hero.quiet .show-note,.hero.quiet .show-label{color:var(--muted)}
+@media (max-width:900px){
+  .show{justify-self:center;width:min(100%,460px);margin-top:22px}
+  .show-stage{padding:84px 0 0 15%}
+  .show-in .snap{width:clamp(74px,21vw,96px)}
+  .show-label{top:-24px;font-size:12.5px}
+  .show .arrow{display:none}
+  .show-foot{padding-left:15%;flex-wrap:wrap;gap:12px}
+  .show-note{text-align:left}
+}
+
+/* 이렇게도 찾아요 */
+.kw-links{margin-top:44px;padding-top:26px;border-top:1px solid var(--line-2)}
+.kw-links h3{font-size:16px;color:var(--ink-2);margin:0 0 12px}
+.kw-links ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.kw-links a{display:inline-block;padding:6px 13px;border-radius:999px;background:var(--mist);color:var(--ink-2);font-size:14.5px;font-weight:600;text-decoration:none}
+.kw-links a:hover{background:#E3E7ED;color:var(--ink)}

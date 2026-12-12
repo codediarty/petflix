@@ -89,11 +89,18 @@ def looks():
     hug = src('hug')
     for wpx in (640, 1024):
         hug.resize((wpx, wpx), Image.LANCZOS).save(os.path.join(IMG, f'hero-{wpx}.webp'), 'WEBP', quality=82, method=6)
+    # 첫 화면 홍보 사진(말티즈): 큰 인화지와 고르기 단추용 작은 사진
+    hug2 = src('hug2')
+    for wpx in (640, 1024):
+        hug2.resize((wpx, wpx), Image.LANCZOS).save(os.path.join(IMG, f'hero2-{wpx}.webp'), 'WEBP', quality=82, method=6)
+    for name, im in (('hero', hug), ('hero2', hug2)):
+        crop_ratio(im, 1, 1).resize((96, 96), Image.LANCZOS).save(os.path.join(IMG, f'{name}-96.webp'), 'WEBP', quality=80, method=6)
+    made['hug2'] = hug2
     gift = crop_ratio(src('gift'), 4, 5)
     for wpx in (480, 960):
         gift.resize((wpx, int(wpx * 5 / 4)), Image.LANCZOS).save(os.path.join(IMG, 'looks', f'gift-{wpx}.webp'), 'WEBP', quality=80, method=6)
     made['gift'] = gift
-    for k in ('in-person', 'in-pet'):
+    for k in ('in-person', 'in-pet', 'in-person2', 'in-pet2'):
         im = crop_ratio(src(k), 4, 5)
         im.resize((320, 400), Image.LANCZOS).save(os.path.join(IMG, 'demo', f'{k}-320.webp'), 'WEBP', quality=80, method=6)
         made[k] = im
@@ -285,7 +292,7 @@ def icons():
 if __name__ == '__main__':
     made = looks()
     icons()
-    og('home', '우리 아이와 찍은 인생샷,\n사진 두 장이면 돼요', '같이 찍은 사진이 없어도, 함께 찍은 것처럼', made['hug'])
+    og('home', '우리 아이와 찍은 인생샷,\n사진 두 장이면 돼요', '같이 찍은 사진이 없어도, 함께 찍은 것처럼', made['hug2'])
     for p in LANDINGS:
         img = made.get(p['hero']) or made['knit']
         og(p['slug'], p['h1'], p['sub'], img)

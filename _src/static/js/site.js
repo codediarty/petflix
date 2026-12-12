@@ -23,6 +23,28 @@
       if (hero) io.observe(hero);
     }
   }
+  // 첫 화면 홍보 사진: 예시를 천천히 바꾸고, 단추로 고를 수 있다
+  var show = document.querySelector('[data-show]');
+  if (show) {
+    var groups = show.querySelectorAll('[data-group]'), dots = show.querySelectorAll('[data-i]');
+    var cur = 0, n = dots.length, timer = null, hold = false;
+    var go = function (i) {
+      cur = (i + n) % n;
+      Array.prototype.forEach.call(groups, function (g) {
+        Array.prototype.forEach.call(g.children, function (c, k) { c.classList.toggle('on', k === cur); c.setAttribute('aria-hidden', k === cur ? 'false' : 'true'); });
+      });
+      Array.prototype.forEach.call(dots, function (d, k) { d.setAttribute('aria-pressed', k === cur ? 'true' : 'false'); });
+    };
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!still && n > 1) timer = setInterval(function () { if (!hold && !document.hidden) go(cur + 1); }, 5500);
+    show.addEventListener('mouseenter', function () { hold = true; });
+    show.addEventListener('mouseleave', function () { hold = false; });
+    show.addEventListener('focusin', function () { hold = true; });
+    show.addEventListener('focusout', function () { hold = false; });
+    Array.prototype.forEach.call(dots, function (d) {
+      d.addEventListener('click', function () { clearInterval(timer); timer = null; go(Number(d.getAttribute('data-i'))); });
+    });
+  }
   // 스타일 분류
   var bar = document.querySelector('.filters');
   if (bar) {
