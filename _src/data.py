@@ -7,6 +7,8 @@ SITE = 'https://petflix.skkc.co.kr'
 BASE = ''
 DOMAIN = 'petflix.skkc.co.kr'   # CNAME 파일을 만든다 (DNS: skkc.co.kr 아임웹 네임서버에 CNAME petflix -> codediarty.github.io)
 
+# 네이버 서치어드바이저 소유 확인(메타 태그)
+NAVER_VERIFY = '920986c0b656620ab7e8c0a3ba6dd9ada7cdc910'
 # 검색엔진 소유 확인 파일: 파일 이름 -> 내용
 SITE_VERIFY = {'google5c61affa21dc3e04.html': 'google-site-verification: google5c61affa21dc3e04.html'}
 

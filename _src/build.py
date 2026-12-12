@@ -107,7 +107,7 @@ def head(m):
 <meta name="theme-color" content="#36405A">
 <meta name="application-name" content="펫플릭스">
 <meta name="format-detection" content="telephone=no">
-{alt}<link rel="icon" href="{u('/favicon.ico')}" sizes="48x48">
+{('<meta name="naver-site-verification" content="' + NAVER_VERIFY + '">' + chr(10)) if NAVER_VERIFY else ''}{alt}<link rel="icon" href="{u('/favicon.ico')}" sizes="48x48">
 <link rel="icon" type="image/svg+xml" href="{u('/assets/img/icons/mark.svg')}">
 <link rel="apple-touch-icon" href="{u('/assets/img/icons/apple-touch-icon.png')}">
 <link rel="manifest" href="{u('/site.webmanifest')}">
