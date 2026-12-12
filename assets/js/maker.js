@@ -54,7 +54,7 @@
       files[role].push(it);
       busy++;
       U.prep(file).then(function (r) {
-        it.blob = r.blob; it.name = r.name; it.type = r.type; it.size = r.size; it.raw = !!r.raw;
+        it.blob = r.blob; it.name = r.name; it.type = r.type; it.size = r.size; it.raw = !!r.raw; it.w = r.w || 0; it.h = r.h || 0;
         if (r.blob !== file) { try { URL.revokeObjectURL(it.url); it.url = URL.createObjectURL(r.blob); } catch (e) {} }
         if (r.raw && !/^image\/(jpe?g|png|webp|gif)$/i.test(r.type || '')) it.url = '';
       }).then(function () { it.busy = false; busy--; render(role); if (bytes() > C.maxBytes) err('사진이 모두 합쳐 ' + Math.round(C.maxBytes / 1048576) + 'MB를 넘었어요. 몇 장을 빼 주세요.'); });
@@ -150,7 +150,7 @@
     var all = files.person.map(function (f) { return ['person', f]; }).concat(files.pet.map(function (f) { return ['pet', f]; }));
     Promise.all(all.map(function (x) {
       var b = x[1].blob;
-      return (b && b.arrayBuffer ? b.arrayBuffer() : new Response(b).arrayBuffer()).then(function (buf) { return { role: x[0], name: x[1].name, type: x[1].type, size: x[1].size, buf: buf }; });
+      return (b && b.arrayBuffer ? b.arrayBuffer() : new Response(b).arrayBuffer()).then(function (buf) { return { role: x[0], name: x[1].name, type: x[1].type, size: x[1].size, w: x[1].w || 0, h: x[1].h || 0, buf: buf }; });
     })).then(function (list) {
       var pend = { v: 1, receipt: U.receipt(), pack: p.id, styles: picked.slice(), req: req.value.trim().slice(0, 2000), files: list, at: Date.now(), page: location.pathname };
       U.ls('pf:pend', JSON.stringify({ receipt: pend.receipt, pack: pend.pack, styles: pend.styles, req: pend.req, n: list.length, at: pend.at }));

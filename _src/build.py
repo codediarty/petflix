@@ -674,6 +674,12 @@ def order_page():
 </form>
 <div class="card" id="oDone" hidden tabindex="-1">
 <h1 id="oDoneH">접수됐어요</h1><p class="msg" id="oDoneT"></p>
+<div class="res" id="oRes" hidden><ul class="res-grid" id="oResGrid"></ul>
+<p class="res-act"><button class="btn btn-ghost" type="button" id="oSaveAll">사진 모두 저장</button></p>
+<p class="fine">휴대폰에서는 사진을 길게 눌러 사진 앱에 저장할 수도 있어요.</p>
+<div class="redo" id="oRedo" hidden><h2>마음에 들지 않으면 다시 만들기</h2><p class="fine" id="oRedoT"></p>
+<label class="sr" for="oNote">고칠 점</label><textarea id="oNote" rows="3" maxlength="500" placeholder="예) 털 색을 원래대로, 조금 더 밝게"></textarea>
+<p class="err" id="oRedoErr" role="alert" hidden></p><button class="btn btn-ink" type="button" id="oRedoBtn">다시 만들기</button></div></div>
 <dl class="sum" id="oDoneSum"></dl>
 <ol class="tl" id="oTl"></ol>
 <p class="fine">더 보낼 사진이나 바뀐 요청은 접수 확인 메일에 답장으로 보내 주세요. 문의 {OPERATOR['email']}</p>

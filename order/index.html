@@ -31,7 +31,7 @@
 <link rel="manifest" href="/site.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="펫플릭스" href="https://petflix.skkc.co.kr/rss.xml">
 <link rel="stylesheet" href="/assets/fonts/pretendard/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="/assets/css/site.css?v=566029f0">
+<link rel="stylesheet" href="/assets/css/site.css?v=48984b54">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://petflix.skkc.co.kr/#org","name":"PETFLIX","alternateName":["펫플릭스","PETFLIX 펫플릭스"],"url":"https://petflix.skkc.co.kr/","logo":"https://petflix.skkc.co.kr/assets/img/icons/icon-512.png","email":"contact@skkc.co.kr","slogan":"나와 우리 아이가 주인공인 한 장면","parentOrganization":{"@type":"Organization","name":"성균관컨설팅","url":"https://www.skkc.co.kr"}},{"@type":"WebSite","@id":"https://petflix.skkc.co.kr/#website","url":"https://petflix.skkc.co.kr/","name":"PETFLIX 펫플릭스","alternateName":["펫플릭스","PETFLIX"],"inLanguage":"ko-KR","publisher":{"@id":"https://petflix.skkc.co.kr/#org"}},{"@type":"WebPage","@id":"https://petflix.skkc.co.kr/order/#page","url":"https://petflix.skkc.co.kr/order/","name":"접수 확인 | 펫플릭스","description":"펫플릭스 결제를 마친 뒤 올려 둔 사진과 요청사항을 주문번호와 함께 접수하는 화면이에요. 접수 상태도 여기서 확인해요.","isPartOf":{"@id":"https://petflix.skkc.co.kr/#website"},"inLanguage":"ko-KR","primaryImageOfPage":{"@type":"ImageObject","url":"https://petflix.skkc.co.kr/assets/img/og/home.jpg"},"datePublished":"2026-12-12","dateModified":"2026-12-12"}]}</script>
 </head>
 <body>
@@ -69,6 +69,12 @@
 </form>
 <div class="card" id="oDone" hidden tabindex="-1">
 <h1 id="oDoneH">접수됐어요</h1><p class="msg" id="oDoneT"></p>
+<div class="res" id="oRes" hidden><ul class="res-grid" id="oResGrid"></ul>
+<p class="res-act"><button class="btn btn-ghost" type="button" id="oSaveAll">사진 모두 저장</button></p>
+<p class="fine">휴대폰에서는 사진을 길게 눌러 사진 앱에 저장할 수도 있어요.</p>
+<div class="redo" id="oRedo" hidden><h2>마음에 들지 않으면 다시 만들기</h2><p class="fine" id="oRedoT"></p>
+<label class="sr" for="oNote">고칠 점</label><textarea id="oNote" rows="3" maxlength="500" placeholder="예) 털 색을 원래대로, 조금 더 밝게"></textarea>
+<p class="err" id="oRedoErr" role="alert" hidden></p><button class="btn btn-ink" type="button" id="oRedoBtn">다시 만들기</button></div></div>
 <dl class="sum" id="oDoneSum"></dl>
 <ol class="tl" id="oTl"></ol>
 <p class="fine">더 보낼 사진이나 바뀐 요청은 접수 확인 메일에 답장으로 보내 주세요. 문의 contact@skkc.co.kr</p>
@@ -90,6 +96,6 @@
 <script src="/assets/js/config.js?v=389d1eba" defer></script>
 <script src="/assets/js/store.js?v=5ed8cd65" defer></script>
 <script src="/assets/js/site.js?v=f84a3f45" defer></script>
-<script src="/assets/js/order.js?v=3eadf115" defer></script>
+<script src="/assets/js/order.js?v=5fd3eaf1" defer></script>
 </body>
 </html>
