@@ -794,6 +794,9 @@ def extras():
                      {'src': u('/assets/img/icons/icon-maskable-512.png'), 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'}]}
     open(os.path.join(OUT, 'site.webmanifest'), 'w', encoding='utf-8').write(json.dumps(man, ensure_ascii=False, indent=1))
     open(os.path.join(OUT, '.nojekyll'), 'w').write('')
+    # 검색엔진 소유 확인 파일 (구글 서치 콘솔, skkc.office 계정)
+    for name, body in SITE_VERIFY.items():
+        open(os.path.join(OUT, name), 'w', encoding='utf-8').write(body)
     if DOMAIN:
         open(os.path.join(OUT, 'CNAME'), 'w').write(DOMAIN + '\n')
 
