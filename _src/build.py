@@ -169,6 +169,12 @@ def img_look(sid, sizes='(max-width:700px) 46vw, (max-width:1000px) 30vw, 270px'
             f'sizes="{sizes}" width="480" height="600" alt="{E(alt)}" {load} decoding="async">')
 
 
+def thumb_of(p):
+    # 쓰임새 목록에 쓰는 작은 그림: 화면마다 겹치지 않게 따로 정한 그림이 있으면 그것을 쓴다
+    t = p.get('thumb') or p['hero']
+    return t if (t in STYLE or t == 'gift') else 'hug'
+
+
 def look_card(sid, self_slug=''):
     s = STYLE[sid]
     href = '#make' if s['page'] == self_slug else u('/' + s['page'] + '/')
@@ -358,14 +364,16 @@ def home():
     looks = ''.join(look_card(k) for k in feat)
     kwlinks = ''.join(f'<li><a href="{u("/" + slug + "/")}">{E(k)}</a></li>' for k, slug in HOME_LINKS)
     uses = ''.join(
-        f'<li><a href="{u("/" + p["slug"] + "/")}"><img src="{u("/assets/img/looks/" + (p["hero"] if p["hero"] in STYLE else "hug") + "-200.webp")}" width="200" height="250" alt="" loading="lazy"><span><b>{E(p["crumb"])}</b><span>{E(p["sub"])}</span></span></a></li>'
+        f'<li><a href="{u("/" + p["slug"] + "/")}"><img src="{u("/assets/img/looks/" + thumb_of(p) + "-200.webp")}" width="200" height="250" alt="" loading="lazy"><span><b>{E(p["crumb"])}</b><span>{E(p["sub"])}</span></span></a></li>'
         for p in LANDINGS)
-    compare = """<div class="table-scroll"><table class="compare"><thead><tr><th scope="col"><span class="sr">구분</span></th><th scope="col">반려동물 사진관 촬영</th><th scope="col">AI 사진 앱</th><th scope="col" class="me">펫플릭스</th></tr></thead><tbody>
-<tr><th scope="row">준비</th><td>강아지 사진관 예약, 이동, 의상</td><td>없음</td><td class="me">사진 두 장이면 끝</td></tr>
-<tr><th scope="row">우리 아이 부담</th><td>낯선 공간, 긴 촬영</td><td>없음</td><td class="me">없음, 집에서 찍은 사진으로</td></tr>
-<tr><th scope="row">결과 고르기</th><td>작가가 보정해 전달</td><td>직접 여러 장 만들고 고르기</td><td class="me">사람이 다듬은 완성본만</td></tr>
-<tr><th scope="row">닮음 확인</th><td>실제 촬영</td><td>직접 확인</td><td class="me">사람이 원본과 나란히 비교</td></tr>
-<tr><th scope="row">받는 때</th><td>촬영 후 보정본을 기다려요</td><td>바로</td><td class="me">24시간 안에 이메일로</td></tr>
+    uses += (f'<li class="uses-all"><a href="{u("/styles/")}"><span><b>스타일 16가지 한눈에 보기</b><span>투샷부터 화보, 초상화, 추모까지 모든 스타일을 모아 두었어요</span></span>'
+             '<svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>')
+    compare = """<div class="table-scroll"><table class="compare vs" role="table"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader"><span class="sr">구분</span></th><th scope="col" role="columnheader">반려동물 사진관 촬영</th><th scope="col" role="columnheader">AI 사진 앱</th><th scope="col" class="me" role="columnheader">펫플릭스</th></tr></thead><tbody role="rowgroup">
+<tr role="row"><th scope="row" role="rowheader">준비</th><td role="cell" data-l="사진관 촬영">강아지 사진관 예약, 이동, 의상</td><td role="cell" data-l="AI 사진 앱">없음</td><td role="cell" class="me" data-l="펫플릭스">사진 두 장이면 끝</td></tr>
+<tr role="row"><th scope="row" role="rowheader">우리 아이 부담</th><td role="cell" data-l="사진관 촬영">낯선 공간, 긴 촬영</td><td role="cell" data-l="AI 사진 앱">없음</td><td role="cell" class="me" data-l="펫플릭스">없음, 집에서 찍은 사진으로</td></tr>
+<tr role="row"><th scope="row" role="rowheader">결과 고르기</th><td role="cell" data-l="사진관 촬영">작가가 보정해 전달</td><td role="cell" data-l="AI 사진 앱">직접 여러 장 만들고 고르기</td><td role="cell" class="me" data-l="펫플릭스">사람이 다듬은 완성본만</td></tr>
+<tr role="row"><th scope="row" role="rowheader">닮음 확인</th><td role="cell" data-l="사진관 촬영">실제 촬영</td><td role="cell" data-l="AI 사진 앱">직접 확인</td><td role="cell" class="me" data-l="펫플릭스">사람이 원본과 나란히 비교</td></tr>
+<tr role="row"><th scope="row" role="rowheader">받는 때</th><td role="cell" data-l="사진관 촬영">촬영 후 보정본을 기다려요</td><td role="cell" data-l="AI 사진 앱">바로</td><td role="cell" class="me" data-l="펫플릭스">24시간 안에 이메일로</td></tr>
 </tbody></table></div>"""
     ld = [{'@type': 'Service', '@id': au('/#service'), 'name': '반려동물 사진 합성', 'alternateName': ['강아지 사진 합성', '반려견 사진 합성', '강아지 사진 합성 사이트', 'AI 펫 사진관', '반려동물 사진관', '강아지 사진관', 'AI 반려동물 사진', '강아지 사진 만들기', '반려동물 사진 만들기', '강아지 사진 제작', '반려동물 사진 제작'],
            'serviceType': '강아지 사진 합성, 반려동물 사진 합성, AI 반려동물 사진 제작', 'provider': {'@id': au('/#org')}, 'areaServed': {'@type': 'Country', 'name': '대한민국'},
@@ -455,7 +463,7 @@ def landing(p):
     pts = ''.join(f'<li><h3>{E(a)}</h3><p>{E(b)}</p></li>' for a, b in p['points'])
     looks = ''.join(look_card(s, slug) for s in p['looks'])
     tips = ''.join(f'<li>{E(t)}</li>' for t in p['tips'])
-    rel = ''.join(f'<li><a href="{u("/" + r + "/")}"><img src="{u("/assets/img/looks/" + (LANDING[r]["hero"] if LANDING[r]["hero"] in STYLE else "hug") + "-480.webp")}" width="480" height="600" alt="" loading="lazy"><b>{E(LANDING[r]["crumb"])}</b><span>{E(LANDING[r]["sub"])}</span></a></li>' for r in p['related'])
+    rel = ''.join(f'<li><a href="{u("/" + r + "/")}"><img src="{u("/assets/img/looks/" + thumb_of(LANDING[r]) + "-480.webp")}" width="480" height="600" alt="" loading="lazy"><b>{E(LANDING[r]["crumb"])}</b><span>{E(LANDING[r]["sub"])}</span></a></li>' for r in p['related'])
     kw = ', '.join(p['kw'])
     pk = PACK[p['pack']]
     price_rows = ''.join(f'<li><b>{E(x["title"])}</b> {won(x["price"])}, {"24시간" if x["hours"] <= 24 else "48시간"} 안에</li>' for x in PACKS)
@@ -556,18 +564,18 @@ def price_page():
         ('추가 수정은 얼마인가요?', '무료 수정 2회가 모든 패키지에 들어 있어요. 그 뒤에 새 장면이 필요하면 1장 패키지로 맡겨 주세요.'),
         ('환불은 어떻게 되나요?', '제작을 시작하기 전에는 전액 환불해 드려요. 자세한 기준은 환불 정책을 확인해 주세요.'),
     ]
-    rows = ''.join(f'<tr><th scope="row">{E(p["title"])}</th><td>{won(p["price"])}</td><td>{p["cuts"] if p["id"] != "video" else "영상 1편 + 사진 1장"}</td><td>{"1개" if p["cuts"] == 1 else str(p["cuts"]) + "개까지"}</td><td>{"24시간" if p["hours"] <= 24 else "48시간"} 안에</td></tr>' for p in PACKS)
+    rows = ''.join(f'<tr role="row"><th scope="row" role="rowheader">{E(p["title"])}</th><td role="cell" data-l="가격">{won(p["price"])}</td><td role="cell" data-l="완성본">{str(p["cuts"]) + "장" if p["id"] != "video" else "영상 1편 + 사진 1장"}</td><td role="cell" data-l="스타일">{"1개" if p["cuts"] == 1 else str(p["cuts"]) + "개까지"}</td><td role="cell" data-l="받는 때">{"24시간" if p["hours"] <= 24 else "48시간"} 안에</td></tr>' for p in PACKS)
     m = {'path': '/price/', 'title': '펫플릭스 가격 | 강아지 사진 제작 첫 장 19,000원',
          'desc': '펫플릭스 강아지 사진 제작, 반려동물 사진 제작 가격은 첫 장 19,000원, 한 장 더할 때마다 10,000원이에요. 3장 39,000원, 6장 69,000원, 추억 영상 39,000원. 구독 없이 한 번 결제, 무료 수정 2회 포함.',
          'og': 'price', 'ld': [{'@type': 'Service', 'name': '반려동물 사진 제작', 'provider': {'@id': au('/#org')}, 'offers': offers()}, faq_ld(faq), crumb_ld([('펫플릭스', '/'), ('가격', '/price/')])]}
     body = f'''<section class="sec page-head"><div class="wrap">
-<h1>첫 장 19,000원, 한 장 더할 때마다 10,000원</h1>
+<h1 class="fit"><span class="nb">첫 장 19,000원,</span> <span class="nb">한 장 더할 때마다 10,000원</span></h1>
 <p>스타일, 사람 수, 반려동물 수와 관계없이 장 수로만 정해요. 구독 없이 한 번만 결제해요. 모든 패키지에 무료 수정 2회가 들어 있고, 긴 변 4,000px 고해상도로 보내 드려요.</p>
 </div></section>
 <section class="sec" style="padding-top:28px"><div class="wrap">{price_cards()}</div></section>
 <section class="sec mist"><div class="wrap">
 <div class="sec-head"><h2>한눈에 비교</h2></div>
-<div class="table-scroll"><table class="compare"><thead><tr><th scope="col">패키지</th><th scope="col">가격</th><th scope="col">완성본</th><th scope="col">스타일</th><th scope="col">받는 때(결제 확인 후)</th></tr></thead><tbody>{rows}</tbody></table></div>
+<div class="table-scroll"><table class="compare packs-t" role="table"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">패키지</th><th scope="col" role="columnheader">가격</th><th scope="col" role="columnheader">완성본</th><th scope="col" role="columnheader">스타일</th><th scope="col" role="columnheader">받는 때(결제 확인 후)</th></tr></thead><tbody role="rowgroup">{rows}</tbody></table></div>
 <p class="fine" style="margin-top:14px">모든 패키지 공통: 무료 수정 2회(받은 뒤 7일 안), 결과물 파일에 생성형 AI 이미지 표시, 개인 용도 사용. 가상계좌 결제는 입금이 확인된 때부터 시간을 세요.</p>
 </div></section>
 <section class="sec"><div class="wrap two">
@@ -671,13 +679,13 @@ def order_page():
 <div class="bar" id="oBarBox" hidden><i id="oBar"></i></div>
 <p class="mk-err" id="oErr" role="alert" hidden style="margin-top:18px"></p>
 <div id="oRetryBox" hidden style="margin-top:14px"><button class="btn btn-gold" type="button" id="oRetry">다시 보내기</button></div>
-<div id="oAsk" hidden><div class="field"><label for="oAskNo">아임웹 주문번호</label><input type="text" id="oAskNo" inputmode="numeric" autocomplete="off" placeholder="결제 완료 화면이나 주문 확인 메일에 있는 번호"></div>
+<div id="oAsk" hidden><div class="field"><label for="oAskNo">아임웹 주문번호</label><input type="text" id="oAskNo" inputmode="numeric" autocomplete="off" placeholder="결제 완료 화면, 주문 확인 메일의 번호"></div>
 <div class="cta-row" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px"><button class="btn btn-gold" type="button" id="oAskSend">접수하기</button><button class="btn btn-ghost" type="button" id="oAskNew">처음부터 다시 맡기기</button></div></div>
 </div>
 <form class="card" id="oForm" hidden novalidate>
 <h1>사진을 올려 접수해 주세요</h1>
 <p class="msg">결제는 마쳤는데 이 브라우저에 사진이 남아 있지 않아요. 다른 기기에서 결제했거나 사진을 보관할 수 없는 브라우저였을 수 있어요. 여기서 한 번 더 올려 주시면 바로 접수돼요.</p>
-<div class="field"><label for="oNo">아임웹 주문번호</label><input type="text" id="oNo" inputmode="numeric" autocomplete="off" placeholder="결제 완료 화면이나 주문 확인 메일에 있는 번호"></div>
+<div class="field"><label for="oNo">아임웹 주문번호</label><input type="text" id="oNo" inputmode="numeric" autocomplete="off" placeholder="결제 완료 화면, 주문 확인 메일의 번호"></div>
 <div class="field"><label>사진</label><div class="slots">
 <div class="slot" data-role="person"><div class="slot-top"><span class="slot-ico">{I_PERSON}</span><div><div class="slot-label">내 사진</div><div class="slot-sub">함께 나올 사람 한 명당 한 장</div></div></div><ul class="thumbs"></ul><button type="button" class="add">내 사진 고르기</button><input type="file" accept="image/*,.heic,.heif" multiple hidden></div>
 <div class="slot" data-role="pet"><div class="slot-top"><span class="slot-ico">{I_PAW}</span><div><div class="slot-label">우리 아이 사진</div><div class="slot-sub">얼굴이 잘 보이는 사진 1~4장</div></div></div><ul class="thumbs"></ul><button type="button" class="add">우리 아이 사진 고르기</button><input type="file" accept="image/*,.heic,.heif" multiple hidden></div>

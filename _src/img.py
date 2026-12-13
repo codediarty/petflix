@@ -103,8 +103,8 @@ def looks():
         crop_ratio(im, 1, 1).resize((96, 96), Image.LANCZOS).save(os.path.join(IMG, f'{name}-96.webp'), 'WEBP', quality=80, method=6)
     made['hug2'] = hug2
     gift = crop_ratio(src('gift'), 4, 5)
-    for wpx in (480, 960):
-        gift.resize((wpx, int(wpx * 5 / 4)), Image.LANCZOS).save(os.path.join(IMG, 'looks', f'gift-{wpx}.webp'), 'WEBP', quality=80, method=6)
+    for wpx in (200, 480, 960):
+        gift.resize((wpx, int(wpx * 5 / 4)), Image.LANCZOS).save(os.path.join(IMG, 'looks', f'gift-{wpx}.webp'), 'WEBP', quality=78 if wpx == 200 else 80, method=6)
     made['gift'] = gift
     for k in ('in-person', 'in-pet', 'in-person2', 'in-pet2', 'in-person3', 'in-pet3', 'in-person4', 'in-pet4'):
         im = crop_ratio(src(k), 4, 5)

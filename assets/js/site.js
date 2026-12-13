@@ -6,8 +6,11 @@
     btn.addEventListener('click', function () {
       var open = nav.classList.toggle('open');
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
     });
-    nav.addEventListener('click', function (e) { if (e.target.closest('a')) { nav.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); } });
+    var shut = function () { nav.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-label', '메뉴 열기'); };
+    nav.addEventListener('click', function (e) { if (e.target.closest('a')) shut(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && nav.classList.contains('open')) { shut(); btn.focus(); } });
   }
   var sticky = document.querySelector('.sticky-cta'), make = document.getElementById('make');
   if (sticky) {
@@ -18,6 +21,7 @@
       var io = new IntersectionObserver(function (es) {
         es.forEach(function (en) { seen[en.target === make ? 'make' : 'hero'] = en.isIntersecting; });
         sticky.classList.toggle('hide', seen.make || seen.hero);
+        document.body.classList.toggle('sticky-on', !(seen.make || seen.hero));   // 아래 단추가 보이는 동안 머리글 단추는 쉰다
       }, { threshold: 0 });
       io.observe(make);
       if (hero) io.observe(hero);

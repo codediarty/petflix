@@ -73,5 +73,5 @@ STYLES = [
 ]
 STYLE = {s['id']: s for s in STYLES}
 
-PEOPLE_LABEL = {'need': '나와 함께', 'optional': '함께 또는 단독', 'none': '반려동물만'}
+PEOPLE_LABEL = {'need': '나와 함께', 'optional': '둘 다 가능', 'none': '반려동물만'}
 FILTERS = [('all', '전체'), ('studio', '스튜디오'), ('cozy', '아늑한'), ('outdoor', '야외'), ('day', '기념일'), ('pet', '반려동물만')]
