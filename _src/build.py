@@ -644,6 +644,22 @@ def en_page():
 
 
 # ---------------------------------------------------------------- 접수 화면
+def check_page():
+    """운영자 확인 화면: 자동 제작 시안을 보고 승인하거나 보류한다(검수 메일의 주소로만 들어온다)."""
+    m = {'path': '/check/', 'title': '시안 확인 | 펫플릭스', 'desc': '펫플릭스 운영자가 자동 제작 시안을 확인하는 화면이에요.', 'noindex': True, 'og': 'home'}
+    body = '''<section class="sec mist" style="min-height:70vh"><div class="wrap order" id="checkPage"><div class="card">
+<h1>시안 확인</h1><p id="cLead">검수 메일에 있는 주소로 들어오면 시안이 보여요.</p>
+<dl class="sum" id="cSum"></dl>
+<h2 id="cDraftH" hidden style="margin-top:28px">시안</h2><ul id="cDrafts" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;padding:0;margin:14px 0 0"></ul>
+<h2 id="cOrigH" hidden style="margin-top:28px">원본</h2><ul id="cOrigs" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;padding:0;margin:14px 0 0"></ul>
+<p class="hint" style="margin-top:18px">사진을 누르면 원본 크기로 열려요. 눈과 표정, 머리카락과 털 경계, 어깨가 겹친 부분, 조명과 배경을 원본과 나란히 확인해 주세요.</p>
+<div id="cAct" hidden style="margin-top:22px"><p style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn btn-ink" type="button" id="cOk">승인하고 고객에게 보내기</button><button class="btn btn-ghost" type="button" id="cNo">보류하고 직접 만들기</button></p>
+<p style="margin-top:12px"><label for="cNote" class="hint">보류하는 이유(선택)</label><br><input id="cNote" type="text" maxlength="200" style="width:100%;max-width:460px;padding:10px 12px;border:1px solid #cfc6ba;border-radius:10px;font:inherit"></p></div>
+<p id="cMsg" role="status" hidden style="margin-top:18px;font-weight:700"></p>
+</div></div></section>'''
+    write('/check/', head(m) + header() + body + footer(('check.js',)))
+
+
 def order_page():
     fopts = ''.join(f'<label class="opt"><input type="checkbox" name="fstyle" value="{s["id"]}"><span class="im" style="--bg:{s["bg"]}"><img src="{u("/assets/img/looks/" + s["id"] + "-200.webp")}" width="200" height="250" alt="" loading="lazy"></span><span class="nm">{E(s["name"])}</span></label>' for s in STYLES)
     fpacks = ''.join(f'<label class="pk"><input type="radio" name="fpack" value="{p["id"]}"><span class="box"><span class="nm">{E(p["name"])}</span><span class="pr">{won(p["price"])}</span></span></label>' for p in PACKS)
@@ -758,7 +774,7 @@ def not_found():
 
 # ---------------------------------------------------------------- 사이트맵, robots, llms, rss, 설정
 def extras():
-    idx = [p for p in PAGES_OUT if p not in ('/order/',)]
+    idx = [p for p in PAGES_OUT if p not in ('/order/', '/check/')]
     pri = {'/': '1.0'}
     for p in LANDINGS:
         pri['/' + p['slug'] + '/'] = '0.9'
@@ -780,7 +796,7 @@ def extras():
     sm = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
           + '\n'.join(urls) + '\n</urlset>\n')
     open(os.path.join(OUT, 'sitemap.xml'), 'w', encoding='utf-8').write(sm)
-    open(os.path.join(OUT, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\nDisallow: {BASE}/order/\nDisallow: {BASE}/_src/\n\nSitemap: {au("/sitemap.xml")}\n')
+    open(os.path.join(OUT, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\nDisallow: {BASE}/order/\nDisallow: {BASE}/check/\nDisallow: {BASE}/_src/\n\nSitemap: {au("/sitemap.xml")}\n')
     # llms.txt
     L = [f'# PETFLIX 펫플릭스', '', f'> {TAGLINE}. 내 사진 한 장과 우리 아이 사진 한 장을 각각 받아, 함께 찍은 것 같은 반려동물 합성사진(강아지 사진 합성, 고양이 사진 합성)으로 만들어 이메일로 보내는 AI 펫 사진관이에요. 생성형 AI로 장면을 만들고 사람이 얼굴과 털 무늬, 빛을 보정해 완성해요. 운영 {OPERATOR["name"]}.', '',
          '## 가격', ''] + [f'- {p["title"]}: {won(p["price"])}, 결제 확인 후 {p["hours"]}시간 안에 이메일로 ({p["line"]})' for p in PACKS] + \
@@ -859,7 +875,7 @@ if __name__ == '__main__':
     home()
     for p in LANDINGS:
         landing(p)
-    styles_page(); price_page(); guide_page(); faq_page(); en_page(); order_page(); legal(); not_found()
+    styles_page(); price_page(); guide_page(); faq_page(); en_page(); order_page(); check_page(); legal(); not_found()
     extras()
     # 제목 글꼴을 프리텐다드(고딕)로 바꿔 마루부리 부분 글꼴은 더 만들지 않는다 (subset_serif)
     print('pages', len(PAGES_OUT), '->', OUT)
