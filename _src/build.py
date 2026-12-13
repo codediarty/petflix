@@ -828,7 +828,7 @@ def statics():
         os.makedirs(os.path.join(OUT, 'assets', d), exist_ok=True)
         for f in os.listdir(os.path.join(ROOT, 'static', d)):
             shutil.copy(os.path.join(ROOT, 'static', d, f), os.path.join(OUT, 'assets', d, f))
-    cfg = {'base': BASE, 'api': API, 'shop': SHOP, 'contact': OPERATOR['email'], 'maxPerson': 5, 'maxPet': 4, 'maxBytes': 20 * 1024 * 1024,
+    cfg = {'base': BASE, 'api': API, 'shop': SHOP, 'auto': AUTO, 'contact': OPERATOR['email'], 'maxPerson': 5, 'maxPet': 4, 'maxBytes': 20 * 1024 * 1024,
            'packs': {p['id']: {k: p[k] for k in ('id', 'name', 'title', 'price', 'cuts', 'hours', 'idx')} for p in PACKS},
            'styles': {s['id']: {'name': s['name'], 'people': s['people']} for s in STYLES}}
     open(os.path.join(OUT, 'assets', 'js', 'config.js'), 'w', encoding='utf-8').write('window.PF=' + json.dumps(cfg, ensure_ascii=False) + ';\n')

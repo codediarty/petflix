@@ -45,6 +45,10 @@ PACKS = [
 ]
 PACK = {p['id']: p for p in PACKS}
 REVISIONS = 2
+
+# 자동 제작을 켰을 때만 True (접수 화면의 '사진을 만들고 있어요' 안내). 2026.12.13 결과물 품질 문제로 끔: 모든 주문은 사람이 만든다.
+#   다시 켜려면 접수 서버 스크립트 속성 ST_ON = 1 (PC 제작 프로그램) 또는 OPENAI_API_KEY 를 넣고 여기를 True 로.
+AUTO = False
 REVISE_DAYS = 7
 KEEP_DAYS = 30   # 보내 주신 사진을 지우는 기한(전달 후)
 
